@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { WatchLaterProvider } from "@/context/WatchLaterContext";
+import { CustomVideosProvider } from "@/context/CustomVideosContext";
 import { AppShell } from "@/components/AppShell";
 import "./globals.css";
 
@@ -31,9 +32,11 @@ export default function RootLayout({
       className={`${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
-        <WatchLaterProvider>
-          <AppShell>{children}</AppShell>
-        </WatchLaterProvider>
+        <CustomVideosProvider>
+          <WatchLaterProvider>
+            <AppShell>{children}</AppShell>
+          </WatchLaterProvider>
+        </CustomVideosProvider>
       </body>
     </html>
   );
