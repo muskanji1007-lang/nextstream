@@ -84,10 +84,10 @@ export function VideoPlayer({
         {/* Active lesson overlay while playing */}
         {isPlaying && activeChapter && (
           <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-            <span className="rounded border border-[#2e3442] bg-[#161920]/90 px-2.5 py-1 font-mono text-xs text-[#9ba1ae]">
+            <span className="rounded border border-[#2e3442] bg-[#161920]/90 px-2.5 py-1 font-mono text-xs text-[#9298a5]">
               Playing · {activeChapter.time}
             </span>
-            <h2 className="mt-3 max-w-xl text-lg font-semibold text-[#f1f3f5] sm:text-2xl">
+            <h2 className="mt-3 max-w-xl text-lg font-semibold text-[#f1f2f4] sm:text-2xl">
               {activeChapter.title}
             </h2>
             {showCaptions && (
@@ -101,7 +101,7 @@ export function VideoPlayer({
         {/* Center play button when paused */}
         {!isPlaying && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/25 transition-colors hover:bg-black/35">
-            <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/15 bg-[#161920]/95 text-[#f1f3f5] shadow-lg transition-transform hover:scale-105">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#d94848]/40 bg-[#d94848] text-[#f1f2f4] transition-transform hover:scale-105">
               <Play className="ml-0.5 h-7 w-7 fill-current" />
             </span>
           </div>
@@ -133,7 +133,7 @@ export function VideoPlayer({
               type="button"
               onClick={() => setIsPlaying((prev) => !prev)}
               aria-label={isPlaying ? "Pause video" : "Play video"}
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1d212a] text-[#f1f3f5] transition-colors hover:bg-[#262b36]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#d94848] text-[#f1f2f4] transition-colors hover:bg-[#c53b3b]"
             >
               {isPlaying ? (
                 <Pause className="h-4 w-4" />
@@ -149,7 +149,7 @@ export function VideoPlayer({
                 setIsPlaying(false);
               }}
               aria-label="Restart video"
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#9ba1ae] transition-colors hover:bg-[#1d212a] hover:text-[#f1f3f5]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#9298a5] transition-colors hover:bg-[#1d212a] hover:text-[#f1f2f4]"
             >
               <RotateCcw className="h-4 w-4" />
             </button>
@@ -158,7 +158,7 @@ export function VideoPlayer({
               type="button"
               onClick={() => setIsMuted((prev) => !prev)}
               aria-label={isMuted ? "Unmute" : "Mute"}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#9ba1ae] transition-colors hover:bg-[#1d212a] hover:text-[#f1f3f5]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#9298a5] transition-colors hover:bg-[#1d212a] hover:text-[#f1f2f4]"
             >
               {isMuted ? (
                 <VolumeX className="h-4 w-4" />
@@ -167,7 +167,7 @@ export function VideoPlayer({
               )}
             </button>
 
-            <span className="font-mono text-xs text-[#9ba1ae]">
+            <span className="font-mono text-xs text-[#9298a5]">
               {formatSeconds(currentTime)} / {video.duration}
             </span>
           </div>
@@ -180,8 +180,8 @@ export function VideoPlayer({
               aria-label="Toggle lesson notes captions"
               className={`flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
                 showCaptions
-                  ? "border-[#3b4252] bg-[#1d212a] text-[#f1f3f5]"
-                  : "border-transparent text-[#9ba1ae] hover:bg-[#1d212a]"
+                  ? "border-[#3b4252] bg-[#1d212a] text-[#f1f2f4]"
+                  : "border-transparent text-[#9298a5] hover:bg-[#1d212a]"
               }`}
             >
               <Captions className="h-3.5 w-3.5" />
@@ -194,7 +194,7 @@ export function VideoPlayer({
                 setSpeedIndex((prev) => (prev + 1) % SPEED_OPTIONS.length)
               }
               aria-label="Change playback speed"
-              className="h-8 rounded-lg border border-[#262a34] bg-[#0f1115] px-2.5 font-mono text-xs font-medium text-[#f1f3f5] transition-colors hover:border-[#3b4252]"
+              className="h-8 rounded-lg border border-[#262a34] bg-[#0f1115] px-2.5 font-mono text-xs font-medium text-[#f1f2f4] transition-colors hover:border-[#3b4252]"
             >
               {speed}x
             </button>
