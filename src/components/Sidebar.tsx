@@ -59,7 +59,7 @@ export function Sidebar({
                 type="button"
                 onClick={onCloseMobile}
                 aria-label="Close sidebar"
-                className="rounded p-1 text-[#9ba1ae] hover:bg-[#1d212a] hover:text-[#f1f3f5]"
+                className="rounded p-1 text-[#9298a5] hover:bg-[#1d212a] hover:text-[#f1f2f4]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -76,22 +76,22 @@ export function Sidebar({
                     key={item.href}
                     href={item.href}
                     onClick={onCloseMobile}
-                    className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                    className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                       isActive
-                        ? "bg-[#1d212a] text-[#f1f3f5]"
-                        : "text-[#9ba1ae] hover:bg-[#1d212a]/60 hover:text-[#f1f3f5]"
+                        ? "border-[#262a34] bg-[#1d212a] text-[#f1f2f4]"
+                        : "border-transparent text-[#9298a5] hover:bg-[#1d212a]/60 hover:text-[#f1f2f4]"
                     }`}
                   >
                     <span className="flex items-center gap-3">
                       <Icon
                         className={`h-4 w-4 ${
-                          isActive ? "text-[#d94848]" : "text-[#9ba1ae]"
+                          isActive ? "text-[#d94848]" : "text-[#9298a5]"
                         }`}
                       />
                       {item.label}
                     </span>
                     {item.href === "/saved" && savedIds.length > 0 && (
-                      <span className="rounded bg-[#262a34] px-1.5 py-0.5 font-mono text-xs text-[#9ba1ae]">
+                      <span className="rounded bg-[#262a34] px-1.5 py-0.5 font-mono text-xs text-[#9298a5]">
                         {savedIds.length}
                       </span>
                     )}
@@ -111,7 +111,7 @@ export function Sidebar({
                     key={topic}
                     href={`/?category=${encodeURIComponent(topic)}`}
                     onClick={onCloseMobile}
-                    className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-[#9ba1ae] transition-colors hover:bg-[#1d212a]/60 hover:text-[#f1f3f5]"
+                    className="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-[#9298a5] transition-colors hover:bg-[#1d212a]/60 hover:text-[#f1f2f4]"
                   >
                     <FolderCode className="h-3.5 w-3.5 text-[#6e7582]" />
                     <span>{topic}</span>
@@ -122,8 +122,8 @@ export function Sidebar({
           </div>
 
           <div className="border-t border-[#262a34] px-3 pt-3 text-xs text-[#6e7582]">
-            <p className="font-medium text-[#9ba1ae]">NextStream</p>
-            <p className="mt-0.5">Focused frontend learning</p>
+            <p className="font-medium text-[#9298a5]">NextStream</p>
+            <p className="mt-0.5">Learn. Explore. Stream.</p>
           </div>
         </div>
       </aside>
