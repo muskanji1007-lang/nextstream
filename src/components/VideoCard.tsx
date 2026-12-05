@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Bookmark, Check, Play } from "lucide-react";
+import { Bookmark, Check, ListVideo, Play, Trash2 } from "lucide-react";
 import type { Video } from "@/types/video";
 import { useWatchLater } from "@/context/WatchLaterContext";
+import { useCustomVideos } from "@/context/CustomVideosContext";
 
 interface VideoCardProps {
   video: Video;
@@ -14,6 +15,7 @@ interface VideoCardProps {
 
 export function VideoCard({ video, rank }: VideoCardProps) {
   const { isSaved, toggleSaved } = useWatchLater();
+  const { removeCustomVideo } = useCustomVideos();
   const [imgFailed, setImgFailed] = useState(false);
   const saved = isSaved(video.id);
 
@@ -43,10 +45,17 @@ export function VideoCard({ video, rank }: VideoCardProps) {
           </span>
         </span>
 
-        {typeof rank === "number" && (
+        {typeof rank === "number" ? (
           <span className="absolute left-2 top-2 rounded-md border border-[#2e3442] bg-[#0f1115]/90 px-2 py-0.5 font-mono text-xs font-semibold text-[#f1f2f4]">
             #{rank}
           </span>
+        ) : (
+          video.playlistId && (
+            <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-md border border-[#2e3442] bg-[#0f1115]/90 px-2 py-0.5 font-mono text-[11px] font-medium text-[#f1f2f4]">
+              <ListVideo className="h-3 w-3 text-[#d94848]" />
+              Playlist
+            </span>
+          )
         )}
 
         <span className="absolute bottom-2 right-2 rounded bg-[#0f1115]/90 px-1.5 py-0.5 font-mono text-xs font-medium text-[#f1f2f4]">
@@ -85,23 +94,37 @@ export function VideoCard({ video, rank }: VideoCardProps) {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => toggleSaved(video.id)}
-          aria-label={saved ? "Remove from Watch Later" : "Save to Watch Later"}
-          title={saved ? "Saved in Watch Later" : "Save to Watch Later"}
-          className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
-            saved
-              ? "border-[#d94848]/40 bg-[#d94848]/15 text-[#f1f2f4]"
-              : "border-transparent text-[#6e7582] hover:border-[#262a34] hover:bg-[#0f1115] hover:text-[#f1f2f4]"
-          }`}
-        >
-          {saved ? (
-            <Check className="h-4 w-4 text-[#d94848]" />
-          ) : (
-            <Bookmark className="h-4 w-4" />
+        <div className="mt-0.5 flex shrink-0 items-center gap-1">
+          {video.isCustom && (
+            <button
+              type="button"
+              onClick={() => removeCustomVideo(video.id)}
+              aria-label="Remove custom video"
+              title="Remove added video"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-[#6e7582] transition-colors hover:border-[#262a34] hover:bg-[#0f1115] hover:text-[#d94848]"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
           )}
-        </button>
+
+          <button
+            type="button"
+            onClick={() => toggleSaved(video.id)}
+            aria-label={saved ? "Remove from Watch Later" : "Save to Watch Later"}
+            title={saved ? "Saved in Watch Later" : "Save to Watch Later"}
+            className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
+              saved
+                ? "border-[#d94848]/40 bg-[#d94848]/15 text-[#f1f2f4]"
+                : "border-transparent text-[#6e7582] hover:border-[#262a34] hover:bg-[#0f1115] hover:text-[#f1f2f4]"
+            }`}
+          >
+            {saved ? (
+              <Check className="h-4 w-4 text-[#d94848]" />
+            ) : (
+              <Bookmark className="h-4 w-4" />
+            )}
+          </button>
+        </div>
       </div>
     </article>
   );
