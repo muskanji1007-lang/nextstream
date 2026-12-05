@@ -42,14 +42,14 @@ function SearchInput({ initialQuery }: { initialQuery: string }) {
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search Next.js, TypeScript, Git..."
         aria-label="Search videos"
-        className="h-9 w-full rounded-lg border border-[#262a34] bg-[#0f1115] pl-10 pr-9 text-sm text-[#f1f3f5] placeholder-[#6e7582] outline-none transition-colors focus:border-[#4b5563]"
+        className="h-9 w-full rounded-lg border border-[#262a34] bg-[#0f1115] pl-10 pr-9 text-sm text-[#f1f2f4] placeholder-[#6e7582] outline-none transition-colors focus:border-[#4b5563]"
       />
       {query && (
         <button
           type="button"
           onClick={handleClear}
           aria-label="Clear search"
-          className="absolute right-2.5 rounded p-0.5 text-[#9ba1ae] hover:bg-[#1d212a] hover:text-[#f1f3f5]"
+          className="absolute right-2.5 rounded p-0.5 text-[#9298a5] hover:bg-[#1d212a] hover:text-[#f1f2f4]"
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -75,14 +75,14 @@ export function Navbar({ onToggleSidebar }: NavbarProps) {
           type="button"
           onClick={onToggleSidebar}
           aria-label="Toggle navigation menu"
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-[#9ba1ae] transition-colors hover:bg-[#1d212a] hover:text-[#f1f3f5]"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-[#9298a5] transition-colors hover:bg-[#1d212a] hover:text-[#f1f2f4]"
         >
           <Menu className="h-5 w-5" />
         </button>
 
         <Link
           href="/"
-          className="flex items-center gap-2.5 text-[#f1f3f5] transition-opacity hover:opacity-90"
+          className="flex items-center gap-2.5 text-[#f1f2f4] transition-opacity hover:opacity-90"
         >
           <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#d94848] text-white">
             <Play className="h-3.5 w-3.5 fill-current" />
@@ -108,12 +108,12 @@ export function Navbar({ onToggleSidebar }: NavbarProps) {
       <div className="flex items-center">
         <Link
           href="/saved"
-          className="flex items-center gap-2 rounded-lg border border-[#262a34] bg-[#1d212a] px-3 py-1.5 text-sm font-medium text-[#f1f3f5] transition-colors hover:border-[#373d4c] hover:bg-[#242934]"
+          className="flex items-center gap-2 rounded-lg border border-[#262a34] bg-[#1d212a] px-3 py-1.5 text-sm font-medium text-[#f1f2f4] transition-colors hover:border-[#373d4c] hover:bg-[#242934]"
         >
           <Bookmark className="h-4 w-4 text-[#d94848]" />
           <span className="hidden sm:inline">Watch Later</span>
           {savedIds.length > 0 && (
-            <span className="rounded bg-[#2b303c] px-1.5 py-0.5 font-mono text-xs text-[#f1f3f5]">
+            <span className="rounded bg-[#2b303c] px-1.5 py-0.5 font-mono text-xs text-[#f1f2f4]">
               {savedIds.length}
             </span>
           )}
