@@ -17,7 +17,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0f1115] text-[#f1f3f5]">
+    <div className="flex min-h-screen flex-col bg-[#0f1115] text-[#f1f2f4]">
       <Navbar onToggleSidebar={handleToggleSidebar} />
       <div className="flex flex-1">
         <Sidebar
