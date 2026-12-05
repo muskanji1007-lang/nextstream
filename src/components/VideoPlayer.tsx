@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
+  ListVideo,
   Maximize2,
   Minimize2,
   NotebookPen,
@@ -29,6 +32,8 @@ const SPEED_OPTIONS = [1, 1.25, 1.5, 2] as const;
 interface YTPlayerInstance {
   playVideo: () => void;
   pauseVideo: () => void;
+  previousVideo: () => void;
+  nextVideo: () => void;
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
   setVolume: (volume: number) => void;
   mute: () => void;
@@ -36,6 +41,8 @@ interface YTPlayerInstance {
   setPlaybackRate: (suggestedRate: number) => void;
   getCurrentTime: () => number;
   getDuration: () => number;
+  getPlaylist: () => string[] | null;
+  getPlaylistIndex: () => number;
   destroy: () => void;
 }
 
@@ -43,7 +50,7 @@ interface YTNamespace {
   Player: new (
     element: HTMLElement | string,
     options: {
-      videoId: string;
+      videoId?: string;
       width?: string | number;
       height?: string | number;
       playerVars?: Record<string, string | number>;
@@ -155,6 +162,8 @@ export function VideoPlayer({
   const ytPlayerRef = useRef<YTPlayerInstance | null>(null);
   const htmlVideoRef = useRef<HTMLVideoElement | null>(null);
 
+  const hasYouTubeSource = Boolean(video.youtubeId || video.playlistId);
+
   const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -163,9 +172,13 @@ export function VideoPlayer({
   const [isMuted, setIsMuted] = useState(false);
   const [playbackRate, setPlaybackRate] =
     useState<(typeof SPEED_OPTIONS)[number]>(1);
+  const [playlistInfo, setPlaylistInfo] = useState<{
+    index: number;
+    total: number;
+  } | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(
-    !video.youtubeId && !video.videoUrl
+    !hasYouTubeSource && !video.videoUrl
       ? "No playable video source configured for this lesson."
       : null
   );
@@ -182,15 +195,33 @@ export function VideoPlayer({
     onTimeUpdateRef.current(safe);
   }, []);
 
-  // Initialize YouTube IFrame Player when youtubeId is present
+  const syncPlaylistMeta = useCallback(
+    (target: YTPlayerInstance) => {
+      if (!video.playlistId) return;
+      try {
+        const list = target.getPlaylist();
+        const index = target.getPlaylistIndex();
+        if (Array.isArray(list) && list.length > 0) {
+          setPlaylistInfo({
+            index: Math.max(0, index) + 1,
+            total: list.length,
+          });
+        }
+      } catch {
+        // Ignore playlist inspection errors
+      }
+    },
+    [video.playlistId]
+  );
+
+  // Initialize YouTube IFrame Player for single videos and playlists
   useEffect(() => {
-    if (!video.youtubeId) return;
+    if (!hasYouTubeSource) return;
 
     let cancelled = false;
     const hostEl = ytHostRef.current;
     if (!hostEl) return;
 
-    // Provide a fresh mount node inside hostEl so YT.Player replacement stays isolated
     hostEl.innerHTML = "";
     const mountDiv = document.createElement("div");
     mountDiv.className = "h-full w-full";
@@ -200,18 +231,25 @@ export function VideoPlayer({
       .then((YT) => {
         if (cancelled) return;
 
+        const playerVars: Record<string, string | number> = {
+          controls: 0,
+          modestbranding: 1,
+          rel: 0,
+          playsinline: 1,
+          enablejsapi: 1,
+          origin: window.location.origin,
+        };
+
+        if (video.playlistId) {
+          playerVars.listType = "playlist";
+          playerVars.list = video.playlistId;
+        }
+
         const player = new YT.Player(mountDiv, {
-          videoId: video.youtubeId!,
+          ...(video.youtubeId ? { videoId: video.youtubeId } : {}),
           width: "100%",
           height: "100%",
-          playerVars: {
-            controls: 0,
-            modestbranding: 1,
-            rel: 0,
-            playsinline: 1,
-            enablejsapi: 1,
-            origin: window.location.origin,
-          },
+          playerVars,
           events: {
             onReady: ({ target }) => {
               if (cancelled) return;
@@ -224,6 +262,7 @@ export function VideoPlayer({
               if (Number.isFinite(realDuration) && realDuration > 0) {
                 setDuration(realDuration);
               }
+              syncPlaylistMeta(target);
             },
             onStateChange: ({ data, target }) => {
               if (cancelled) return;
@@ -231,6 +270,7 @@ export function VideoPlayer({
               if (Number.isFinite(realDuration) && realDuration > 0) {
                 setDuration(realDuration);
               }
+              syncPlaylistMeta(target);
               if (data === YT.PlayerState.PLAYING) {
                 setIsPlaying(true);
               } else if (
@@ -271,11 +311,11 @@ export function VideoPlayer({
       ytPlayerRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [video.youtubeId, reloadNonce]);
+  }, [video.youtubeId, video.playlistId, hasYouTubeSource, reloadNonce]);
 
   // Poll real current time from YouTube player ONLY while playing (never fake progress)
   useEffect(() => {
-    if (!video.youtubeId || !isPlaying || errorMessage) return;
+    if (!hasYouTubeSource || !isPlaying || errorMessage) return;
 
     const timer = setInterval(() => {
       const player = ytPlayerRef.current;
@@ -295,7 +335,7 @@ export function VideoPlayer({
     }, 250);
 
     return () => clearInterval(timer);
-  }, [video.youtubeId, isPlaying, errorMessage, updateTime]);
+  }, [hasYouTubeSource, isPlaying, errorMessage, updateTime]);
 
   // Sync fullscreen state
   useEffect(() => {
@@ -312,7 +352,7 @@ export function VideoPlayer({
       const maxTime = duration > 0 ? duration : Number.MAX_SAFE_INTEGER;
       const clamped = Math.max(0, Math.min(seconds, maxTime));
 
-      if (video.youtubeId && ytPlayerRef.current && isReady) {
+      if (hasYouTubeSource && ytPlayerRef.current && isReady) {
         ytPlayerRef.current.seekTo(clamped, true);
         updateTime(clamped);
       } else if (htmlVideoRef.current) {
@@ -320,14 +360,14 @@ export function VideoPlayer({
         updateTime(clamped);
       }
     },
-    [errorMessage, duration, video.youtubeId, isReady, updateTime]
+    [errorMessage, duration, hasYouTubeSource, isReady, updateTime]
   );
 
-  // Handle external seek requests (e.g., clicking a Chapter or Note timestamp)
+  // Handle external seek requests (Chapters or pinned Notes)
   useEffect(() => {
     if (!seekTarget) return;
     seekTo(seekTarget.seconds);
-    if (video.youtubeId && ytPlayerRef.current && isReady) {
+    if (hasYouTubeSource && ytPlayerRef.current && isReady) {
       ytPlayerRef.current.playVideo();
     } else if (htmlVideoRef.current) {
       void htmlVideoRef.current.play();
@@ -338,7 +378,7 @@ export function VideoPlayer({
   const togglePlay = () => {
     if (errorMessage) return;
 
-    if (video.youtubeId) {
+    if (hasYouTubeSource) {
       const player = ytPlayerRef.current;
       if (!player || !isReady) return;
       if (isPlaying) {
@@ -360,13 +400,22 @@ export function VideoPlayer({
     }
   };
 
+  const handleEpisodeStep = (direction: "prev" | "next") => {
+    if (!video.playlistId || !ytPlayerRef.current || !isReady) return;
+    if (direction === "prev") {
+      ytPlayerRef.current.previousVideo();
+    } else {
+      ytPlayerRef.current.nextVideo();
+    }
+  };
+
   const handleVolumeChange = (nextVolume: number) => {
     const clamped = Math.max(0, Math.min(100, nextVolume));
     setVolume(clamped);
     const shouldMute = clamped === 0;
     setIsMuted(shouldMute);
 
-    if (video.youtubeId && ytPlayerRef.current && isReady) {
+    if (hasYouTubeSource && ytPlayerRef.current && isReady) {
       ytPlayerRef.current.setVolume(clamped);
       if (shouldMute) {
         ytPlayerRef.current.mute();
@@ -383,7 +432,7 @@ export function VideoPlayer({
     const nextMuted = !isMuted;
     setIsMuted(nextMuted);
 
-    if (video.youtubeId && ytPlayerRef.current && isReady) {
+    if (hasYouTubeSource && ytPlayerRef.current && isReady) {
       if (nextMuted) {
         ytPlayerRef.current.mute();
       } else {
@@ -400,7 +449,7 @@ export function VideoPlayer({
 
   const handleSpeedSelect = (rate: (typeof SPEED_OPTIONS)[number]) => {
     setPlaybackRate(rate);
-    if (video.youtubeId && ytPlayerRef.current && isReady) {
+    if (hasYouTubeSource && ytPlayerRef.current && isReady) {
       ytPlayerRef.current.setPlaybackRate(rate);
     } else if (htmlVideoRef.current) {
       htmlVideoRef.current.playbackRate = rate;
@@ -428,6 +477,12 @@ export function VideoPlayer({
     updateTime(0);
     setReloadNonce((n) => n + 1);
   };
+
+  const youtubeWatchUrl = video.playlistId
+    ? `https://www.youtube.com/playlist?list=${video.playlistId}`
+    : video.youtubeId
+      ? `https://www.youtube.com/watch?v=${video.youtubeId}`
+      : null;
 
   const progressPercent =
     duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
@@ -458,9 +513,9 @@ export function VideoPlayer({
               >
                 Retry playback
               </button>
-              {video.youtubeId && (
+              {youtubeWatchUrl && (
                 <a
-                  href={`https://www.youtube.com/watch?v=${video.youtubeId}`}
+                  href={youtubeWatchUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-lg border border-[#262a34] bg-[#161920] px-4 py-2 text-xs font-medium text-[#f1f2f4] transition-colors hover:border-[#3b4252]"
@@ -471,13 +526,15 @@ export function VideoPlayer({
               )}
             </div>
           </div>
-        ) : video.youtubeId ? (
+        ) : hasYouTubeSource ? (
           <>
             <div ref={ytHostRef} className="h-full w-full" />
             {!isReady && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#0f1115]/80">
                 <span className="text-xs font-medium text-[#9298a5]">
-                  Loading video player...
+                  {video.playlistId
+                    ? "Loading playlist player..."
+                    : "Loading video player..."}
                 </span>
               </div>
             )}
@@ -516,6 +573,42 @@ export function VideoPlayer({
         )}
       </div>
 
+      {/* Playlist Episode Bar */}
+      {video.playlistId && !errorMessage && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#262a34] bg-[#12151b] px-4 py-2">
+          <div className="flex items-center gap-2 text-xs text-[#9298a5]">
+            <ListVideo className="h-4 w-4 text-[#d94848]" />
+            <span className="font-medium text-[#f1f2f4]">Playlist Mode</span>
+            {playlistInfo && (
+              <span className="rounded bg-[#1d212a] px-2 py-0.5 font-mono text-[11px] text-[#9298a5]">
+                Episode {playlistInfo.index} / {playlistInfo.total}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={!isReady}
+              onClick={() => handleEpisodeStep("prev")}
+              className="inline-flex items-center gap-1 rounded-md border border-[#262a34] bg-[#161920] px-2.5 py-1 text-xs font-medium text-[#f1f2f4] transition-colors hover:border-[#3b4252] disabled:opacity-50"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+              Prev Episode
+            </button>
+            <button
+              type="button"
+              disabled={!isReady}
+              onClick={() => handleEpisodeStep("next")}
+              className="inline-flex items-center gap-1 rounded-md border border-[#262a34] bg-[#161920] px-2.5 py-1 text-xs font-medium text-[#f1f2f4] transition-colors hover:border-[#3b4252] disabled:opacity-50"
+            >
+              Next Episode
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Controls bar */}
       <div className="border-t border-[#262a34] bg-[#161920] px-4 py-3">
         {/* Progress scrubber */}
@@ -537,7 +630,7 @@ export function VideoPlayer({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          {/* Left controls: Play/Pause, -10s, +10s, Volume, Time */}
+          {/* Left controls */}
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
             <button
               type="button"
@@ -611,7 +704,7 @@ export function VideoPlayer({
             </span>
           </div>
 
-          {/* Right controls: Speed (1x, 1.25x, 1.5x, 2x), Notes, Fullscreen */}
+          {/* Right controls */}
           <div className="flex items-center gap-1.5">
             <div
               className="flex items-center rounded-lg border border-[#262a34] bg-[#0f1115] p-0.5"
