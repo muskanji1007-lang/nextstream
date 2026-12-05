@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Bookmark, Menu, Play, Search, X } from "lucide-react";
@@ -10,15 +10,9 @@ interface NavbarProps {
   onToggleSidebar: () => void;
 }
 
-function SearchForm() {
+function SearchInput({ initialQuery }: { initialQuery: string }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const urlQuery = searchParams.get("q") ?? "";
-  const [query, setQuery] = useState(urlQuery);
-
-  useEffect(() => {
-    setQuery(urlQuery);
-  }, [urlQuery]);
+  const [query, setQuery] = useState(initialQuery);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -62,6 +56,12 @@ function SearchForm() {
       )}
     </form>
   );
+}
+
+function SearchForm() {
+  const searchParams = useSearchParams();
+  const urlQuery = searchParams.get("q") ?? "";
+  return <SearchInput key={urlQuery} initialQuery={urlQuery} />;
 }
 
 export function Navbar({ onToggleSidebar }: NavbarProps) {
