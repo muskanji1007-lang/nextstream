@@ -2,9 +2,11 @@ export type VideoCategory =
   | "All"
   | "Next.js"
   | "TypeScript"
+  | "JavaScript"
   | "Tailwind CSS"
   | "React"
-  | "Git & Workflow";
+  | "Git & Workflow"
+  | "DSA & Core";
 
 export interface VideoChapter {
   time: string;
@@ -26,7 +28,9 @@ export interface Video {
   description: string;
   thumbnail: string;
   youtubeId?: string;
+  playlistId?: string;
   videoUrl?: string;
+  isCustom?: boolean;
   duration: string;
   durationSeconds: number;
   views: number;
