@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#141820"/>
+  <rect x="24" y="24" width="592" height="312" rx="12" fill="#1A1F29" stroke="#2B313E"/>
+  <rect x="48" y="48" width="110" height="26" rx="6" fill="#262C3A"/>
+  <text x="103" y="65" fill="#D1D5DB" font-family="system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle">NEXT.JS 16</text>
+  <text x="48" y="132" fill="#F3F4F6" font-family="system-ui, sans-serif" font-size="30" font-weight="700">App Router Basics</text>
+  <text x="48" y="168" fill="#9CA3AF" font-family="system-ui, sans-serif" font-size="17">Layouts, Pages &amp; File Routing</text>
+  <rect x="48" y="210" width="260" height="92" rx="8" fill="#11141B" stroke="#282E3A"/>
+  <text x="66" y="238" fill="#9CA3AF" font-family="monospace" font-size="13">src/app/</text>
+  <text x="66" y="260" fill="#E5E7EB" font-family="monospace" font-size="13">├── layout.tsx</text>
+  <text x="66" y="282" fill="#E15B5B" font-family="monospace" font-size="13">└── page.tsx</text>
+  <circle cx="520" cy="180" r="56" fill="#222834" stroke="#343C4D" stroke-width="2"/>
+  <path d="M500 156L548 180L500 204V156Z" fill="#E5E7EB"/>
+</svg>
