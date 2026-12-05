@@ -51,15 +51,15 @@ export function VideoFeed() {
     <section className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#f1f3f5]">
+          <h1 className="text-xl font-semibold tracking-tight text-[#f1f2f4]">
             {query ? `Results for "${searchParams.get("q")}"` : "Explore Lessons"}
           </h1>
-          <p className="mt-1 text-sm text-[#9ba1ae]">
-            Curated tutorials for frontend development, Next.js, and Git workflows.
+          <p className="mt-1 text-sm text-[#9298a5]">
+            Learn. Explore. Stream. Curated tutorials in a distraction-free environment.
           </p>
         </div>
 
-        <span className="self-start rounded-md border border-[#262a34] bg-[#161920] px-2.5 py-1 font-mono text-xs text-[#9ba1ae] sm:self-auto">
+        <span className="self-start rounded-md border border-[#262a34] bg-[#161920] px-2.5 py-1 font-mono text-xs text-[#9298a5] sm:self-auto">
           {filteredVideos.length} {filteredVideos.length === 1 ? "video" : "videos"}
         </span>
       </div>
@@ -78,16 +78,16 @@ export function VideoFeed() {
       ) : (
         <div className="flex flex-col items-center justify-center rounded-xl border border-[#262a34] bg-[#161920] px-6 py-16 text-center">
           <SearchX className="h-10 w-10 text-[#6e7582]" />
-          <h2 className="mt-4 text-base font-semibold text-[#f1f3f5]">
+          <h2 className="mt-4 text-base font-semibold text-[#f1f2f4]">
             No matching videos found
           </h2>
-          <p className="mt-1 max-w-sm text-sm text-[#9ba1ae]">
+          <p className="mt-1 max-w-sm text-sm text-[#9298a5]">
             Try clearing your search query or switching back to all topics.
           </p>
           <button
             type="button"
             onClick={() => router.push("/")}
-            className="mt-5 rounded-lg bg-[#f1f3f5] px-4 py-2 text-sm font-medium text-[#0f1115] transition-opacity hover:opacity-90"
+            className="mt-5 rounded-lg bg-[#d94848] px-4 py-2 text-sm font-medium text-[#f1f2f4] transition-colors hover:bg-[#c53b3b]"
           >
             Reset filters
           </button>
