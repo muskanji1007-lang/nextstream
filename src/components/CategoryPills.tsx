@@ -26,8 +26,8 @@ export function CategoryPills({ selected, onSelect }: CategoryPillsProps) {
             onClick={() => onSelect(category)}
             className={`shrink-0 rounded-lg border px-3.5 py-1.5 text-sm font-medium transition-colors ${
               isSelected
-                ? "border-[#f1f3f5] bg-[#f1f3f5] text-[#0f1115]"
-                : "border-[#262a34] bg-[#161920] text-[#9ba1ae] hover:border-[#373d4c] hover:text-[#f1f3f5]"
+                ? "border-[#d94848] bg-[#d94848] text-[#f1f2f4]"
+                : "border-[#262a34] bg-[#161920] text-[#9298a5] hover:border-[#373d4c] hover:text-[#f1f2f4]"
             }`}
           >
             {category}
