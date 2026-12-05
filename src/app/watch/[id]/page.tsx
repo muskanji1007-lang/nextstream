@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { VIDEOS, getSuggestedVideos, getVideoById } from "@/data/videos";
 import { WatchView } from "@/components/WatchView";
+import { CustomWatchResolver } from "@/components/CustomWatchResolver";
 
 interface WatchPageProps {
   params: Promise<{ id: string }>;
@@ -18,7 +18,7 @@ export async function generateMetadata({
   const video = getVideoById(id);
 
   if (!video) {
-    return { title: "Video not found — NextStream" };
+    return { title: "Lesson — NextStream" };
   }
 
   return {
@@ -32,7 +32,7 @@ export default async function WatchPage({ params }: WatchPageProps) {
   const video = getVideoById(id);
 
   if (!video) {
-    notFound();
+    return <CustomWatchResolver id={id} />;
   }
 
   const suggestedVideos = getSuggestedVideos(video.id);
