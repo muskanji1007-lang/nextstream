@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#12161E"/>
+  <rect x="24" y="24" width="592" height="312" rx="12" fill="#181D27" stroke="#283142"/>
+  <rect x="48" y="48" width="124" height="26" rx="6" fill="#1F2B3D"/>
+  <text x="110" y="65" fill="#93C5FD" font-family="system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle">TYPESCRIPT</text>
+  <text x="48" y="132" fill="#F3F4F6" font-family="system-ui, sans-serif" font-size="30" font-weight="700">Interfaces &amp; Props</text>
+  <text x="48" y="168" fill="#9CA3AF" font-family="system-ui, sans-serif" font-size="17">Write Bug-Free Frontend Code</text>
+  <rect x="48" y="208" width="320" height="96" rx="8" fill="#101319" stroke="#262E3D"/>
+  <text x="66" y="236" fill="#93C5FD" font-family="monospace" font-size="13">interface VideoCardProps {</text>
+  <text x="82" y="258" fill="#E5E7EB" font-family="monospace" font-size="13">title: string;</text>
+  <text x="82" y="280" fill="#E5E7EB" font-family="monospace" font-size="13">views: number;</text>
+  <text x="66" y="296" fill="#93C5FD" font-family="monospace" font-size="13">}</text>
+  <rect x="430" y="120" width="136" height="136" rx="14" fill="#1E293B" stroke="#334155" stroke-width="2"/>
+  <text x="498" y="206" fill="#93C5FD" font-family="system-ui, sans-serif" font-size="52" font-weight="800" text-anchor="middle">TS</text>
+</svg>
