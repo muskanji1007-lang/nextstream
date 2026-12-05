@@ -1,6 +1,8 @@
 # NextStream
 
-A clean, distraction-free developer learning and video streaming web application built from scratch with **Next.js (App Router)**, **TypeScript**, and **Tailwind CSS**.
+**Learn. Explore. Stream.**
+
+A focused learning platform designed for developers to discover and explore technology tutorials in a clean, distraction-free environment.
 
 ## Features
 
