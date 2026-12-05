@@ -13,6 +13,7 @@ import {
 import type { Video } from "@/types/video";
 import { useWatchLater } from "@/context/WatchLaterContext";
 import { VideoPlayer } from "@/components/VideoPlayer";
+import { VideoNotes } from "@/components/VideoNotes";
 
 interface WatchViewProps {
   video: Video;
@@ -21,10 +22,19 @@ interface WatchViewProps {
 
 export function WatchView({ video, suggestedVideos }: WatchViewProps) {
   const [currentTime, setCurrentTime] = useState(0);
+  const [seekTarget, setSeekTarget] = useState<{
+    seconds: number;
+    token: number;
+  } | null>(null);
+  const [notesOpen, setNotesOpen] = useState(true);
   const { isSaved, toggleSaved, isLiked, toggleLiked } = useWatchLater();
 
   const saved = isSaved(video.id);
   const liked = isLiked(video.id);
+
+  const handleJumpToTime = (seconds: number) => {
+    setSeekTarget({ seconds, token: Date.now() });
+  };
 
   return (
     <div className="mx-auto max-w-7xl">
@@ -42,9 +52,12 @@ export function WatchView({ video, suggestedVideos }: WatchViewProps) {
         {/* Main player + info column */}
         <div className="space-y-5 lg:col-span-8">
           <VideoPlayer
+            key={video.id}
             video={video}
-            currentTime={currentTime}
-            onTimeChange={setCurrentTime}
+            seekTarget={seekTarget}
+            onTimeUpdate={setCurrentTime}
+            notesOpen={notesOpen}
+            onToggleNotes={() => setNotesOpen((prev) => !prev)}
           />
 
           {/* Title & actions */}
@@ -119,6 +132,15 @@ export function WatchView({ video, suggestedVideos }: WatchViewProps) {
             </div>
           </div>
 
+          {/* Functional Per-Video Notes */}
+          {notesOpen && (
+            <VideoNotes
+              videoId={video.id}
+              currentTime={currentTime}
+              onJumpToTime={handleJumpToTime}
+            />
+          )}
+
           {/* Description */}
           <div className="rounded-xl border border-[#262a34] bg-[#161920] p-4 sm:p-5">
             <h2 className="text-sm font-semibold text-[#f1f2f4]">
@@ -153,7 +175,7 @@ export function WatchView({ video, suggestedVideos }: WatchViewProps) {
                 <button
                   key={chapter.time}
                   type="button"
-                  onClick={() => setCurrentTime(chapter.seconds)}
+                  onClick={() => handleJumpToTime(chapter.seconds)}
                   className="flex w-full items-start gap-3 rounded-lg border border-transparent bg-[#0f1115]/70 p-3 text-left transition-colors hover:border-[#262a34] hover:bg-[#1d212a]"
                 >
                   <span className="mt-0.5 rounded bg-[#1d212a] px-2 py-0.5 font-mono text-xs font-medium text-[#d94848]">
