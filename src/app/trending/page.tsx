@@ -18,10 +18,10 @@ export default function TrendingPage() {
           <Flame className="h-5 w-5 text-[#d94848]" />
         </span>
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#f1f3f5]">
+          <h1 className="text-xl font-semibold tracking-tight text-[#f1f2f4]">
             Trending Lessons
           </h1>
-          <p className="text-sm text-[#9ba1ae]">
+          <p className="text-sm text-[#9298a5]">
             Ranked by total views across the developer community.
           </p>
         </div>
