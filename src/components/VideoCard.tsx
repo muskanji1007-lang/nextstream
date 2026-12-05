@@ -1,8 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Bookmark, Check } from "lucide-react";
+import { Bookmark, Check, Play } from "lucide-react";
 import type { Video } from "@/types/video";
 import { useWatchLater } from "@/context/WatchLaterContext";
 
@@ -13,35 +14,48 @@ interface VideoCardProps {
 
 export function VideoCard({ video, rank }: VideoCardProps) {
   const { isSaved, toggleSaved } = useWatchLater();
+  const [imgFailed, setImgFailed] = useState(false);
   const saved = isSaved(video.id);
 
+  const fallbackThumb = video.youtubeId
+    ? `https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`
+    : "/thumbnails/nextjs-app-router.svg";
+
   return (
-    <article className="group flex flex-col">
+    <article className="group flex flex-col rounded-xl border border-[#262a34] bg-[#161920] p-3 transition-colors hover:border-[#3b4252]">
       {/* Thumbnail link */}
       <Link
         href={`/watch/${video.id}`}
-        className="relative aspect-video w-full overflow-hidden rounded-xl border border-[#262a34] bg-[#161920] transition-colors group-hover:border-[#3b4252]"
+        className="relative aspect-video w-full overflow-hidden rounded-lg border border-[#262a34] bg-[#0f1115]"
       >
         <Image
-          src={video.thumbnail}
+          src={imgFailed ? fallbackThumb : video.thumbnail}
           alt={video.title}
           fill
-          className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          onError={() => setImgFailed(true)}
+          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
 
+        {/* Subtle play icon on hover */}
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25 opacity-0 transition-opacity group-hover:opacity-100">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#d94848] text-[#f1f2f4]">
+            <Play className="ml-0.5 h-5 w-5 fill-current" />
+          </span>
+        </span>
+
         {typeof rank === "number" && (
-          <span className="absolute left-2.5 top-2.5 rounded-md border border-[#2e3442] bg-[#0f1115]/90 px-2 py-0.5 font-mono text-xs font-semibold text-[#f1f2f4]">
+          <span className="absolute left-2 top-2 rounded-md border border-[#2e3442] bg-[#0f1115]/90 px-2 py-0.5 font-mono text-xs font-semibold text-[#f1f2f4]">
             #{rank}
           </span>
         )}
 
-        <span className="absolute bottom-2.5 right-2.5 rounded bg-[#0f1115]/90 px-1.5 py-0.5 font-mono text-xs font-medium text-[#f1f2f4]">
+        <span className="absolute bottom-2 right-2 rounded bg-[#0f1115]/90 px-1.5 py-0.5 font-mono text-xs font-medium text-[#f1f2f4]">
           {video.duration}
         </span>
       </Link>
 
       {/* Card details */}
-      <div className="mt-3 flex items-start gap-3">
+      <div className="mt-3 flex flex-1 items-start gap-3">
         {/* Creator avatar */}
         <div
           style={{ backgroundColor: video.creator.accentColor }}
@@ -59,12 +73,15 @@ export function VideoCard({ video, rank }: VideoCardProps) {
             {video.title}
           </Link>
 
-          <p className="mt-1 text-xs text-[#9298a5]">{video.creator.name}</p>
+          <p className="mt-1.5 text-xs font-medium text-[#9298a5]">
+            {video.creator.name}
+          </p>
 
-          <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[#6e7582]">
+          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#6e7582]">
+            <span className="rounded border border-[#262a34] bg-[#0f1115] px-1.5 py-0.5 text-[11px] text-[#9298a5]">
+              {video.category}
+            </span>
             <span>{video.viewsLabel}</span>
-            <span aria-hidden="true">·</span>
-            <span>{video.uploadedAt}</span>
           </div>
         </div>
 
@@ -76,7 +93,7 @@ export function VideoCard({ video, rank }: VideoCardProps) {
           className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
             saved
               ? "border-[#d94848]/40 bg-[#d94848]/15 text-[#f1f2f4]"
-              : "border-transparent text-[#6e7582] hover:border-[#262a34] hover:bg-[#161920] hover:text-[#f1f2f4]"
+              : "border-transparent text-[#6e7582] hover:border-[#262a34] hover:bg-[#0f1115] hover:text-[#f1f2f4]"
           }`}
         >
           {saved ? (
