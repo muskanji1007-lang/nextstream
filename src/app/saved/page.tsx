@@ -4,14 +4,18 @@ import Link from "next/link";
 import { Bookmark } from "lucide-react";
 import { VIDEOS } from "@/data/videos";
 import { useWatchLater } from "@/context/WatchLaterContext";
+import { useCustomVideos } from "@/context/CustomVideosContext";
 import { VideoCard } from "@/components/VideoCard";
+import type { Video } from "@/types/video";
 
 export default function SavedPage() {
   const { savedIds } = useWatchLater();
+  const { customVideos } = useCustomVideos();
 
+  const allVideos = [...customVideos, ...VIDEOS];
   const savedVideos = savedIds
-    .map((id) => VIDEOS.find((video) => video.id === id))
-    .filter((video): video is (typeof VIDEOS)[number] => Boolean(video));
+    .map((id) => allVideos.find((video) => video.id === id))
+    .filter((video): video is Video => Boolean(video));
 
   return (
     <section className="mx-auto max-w-6xl space-y-6">
