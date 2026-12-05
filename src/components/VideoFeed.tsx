@@ -5,12 +5,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { SearchX } from "lucide-react";
 import { CATEGORIES, VIDEOS } from "@/data/videos";
 import type { VideoCategory } from "@/types/video";
+import { useCustomVideos } from "@/context/CustomVideosContext";
 import { CategoryPills } from "@/components/CategoryPills";
 import { VideoCard } from "@/components/VideoCard";
 
 export function VideoFeed() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { customVideos } = useCustomVideos();
 
   const rawCategory = searchParams.get("category") ?? "All";
   const selectedCategory: VideoCategory = CATEGORIES.includes(
@@ -33,7 +35,8 @@ export function VideoFeed() {
   };
 
   const filteredVideos = useMemo(() => {
-    return VIDEOS.filter((video) => {
+    const allVideos = [...customVideos, ...VIDEOS];
+    return allVideos.filter((video) => {
       const matchesCategory =
         selectedCategory === "All" || video.category === selectedCategory;
       const matchesQuery =
@@ -45,7 +48,7 @@ export function VideoFeed() {
 
       return matchesCategory && matchesQuery;
     });
-  }, [selectedCategory, query]);
+  }, [customVideos, selectedCategory, query]);
 
   return (
     <section className="mx-auto max-w-6xl space-y-6">
