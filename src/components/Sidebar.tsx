@@ -2,18 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Bookmark,
-  Flame,
-  FolderCode,
-  Home,
-  X,
-} from "lucide-react";
+import { Bookmark, Flame, FolderCode, Home, X } from "lucide-react";
 import { CATEGORIES } from "@/data/videos";
 import { useWatchLater } from "@/context/WatchLaterContext";
 
 interface SidebarProps {
-  isOpen: boolean;
+  desktopOpen: boolean;
+  mobileOpen: boolean;
   onCloseMobile: () => void;
 }
 
@@ -23,7 +18,11 @@ const NAV_ITEMS = [
   { href: "/saved", label: "Watch Later", icon: Bookmark },
 ];
 
-export function Sidebar({ isOpen, onCloseMobile }: SidebarProps) {
+export function Sidebar({
+  desktopOpen,
+  mobileOpen,
+  onCloseMobile,
+}: SidebarProps) {
   const pathname = usePathname();
   const { savedIds } = useWatchLater();
 
@@ -32,17 +31,21 @@ export function Sidebar({ isOpen, onCloseMobile }: SidebarProps) {
   return (
     <>
       {/* Mobile backdrop */}
-      {isOpen && (
+      {mobileOpen && (
         <div
           onClick={onCloseMobile}
-          className="fixed inset-0 z-30 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-30 bg-black/55 lg:hidden"
           aria-hidden="true"
         />
       )}
 
       <aside
-        className={`fixed left-0 top-14 z-40 h-[calc(100vh-3.5rem)] w-56 shrink-0 border-r border-[#262a34] bg-[#161920] transition-transform duration-200 lg:sticky lg:translate-x-0 ${
-          isOpen ? "translate-x-0" : "-translate-x-full lg:hidden"
+        className={`fixed left-0 top-14 z-40 h-[calc(100vh-3.5rem)] w-56 shrink-0 border-r border-[#262a34] bg-[#161920] transition-transform duration-200 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        } ${
+          desktopOpen
+            ? "lg:sticky lg:block lg:translate-x-0"
+            : "lg:hidden"
         }`}
       >
         <div className="flex h-full flex-col justify-between p-3">
