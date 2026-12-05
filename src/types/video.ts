@@ -13,11 +13,20 @@ export interface VideoChapter {
   summary: string;
 }
 
+export interface VideoNote {
+  id: string;
+  text: string;
+  timestampSeconds: number | null;
+  createdAt: string;
+}
+
 export interface Video {
   id: string;
   title: string;
   description: string;
   thumbnail: string;
+  youtubeId?: string;
+  videoUrl?: string;
   duration: string;
   durationSeconds: number;
   views: number;
