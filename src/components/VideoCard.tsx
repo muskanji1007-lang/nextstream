@@ -30,12 +30,12 @@ export function VideoCard({ video, rank }: VideoCardProps) {
         />
 
         {typeof rank === "number" && (
-          <span className="absolute left-2.5 top-2.5 rounded-md border border-[#2e3442] bg-[#0f1115]/90 px-2 py-0.5 font-mono text-xs font-semibold text-[#f1f3f5]">
+          <span className="absolute left-2.5 top-2.5 rounded-md border border-[#2e3442] bg-[#0f1115]/90 px-2 py-0.5 font-mono text-xs font-semibold text-[#f1f2f4]">
             #{rank}
           </span>
         )}
 
-        <span className="absolute bottom-2.5 right-2.5 rounded bg-[#0f1115]/90 px-1.5 py-0.5 font-mono text-xs font-medium text-[#f1f3f5]">
+        <span className="absolute bottom-2.5 right-2.5 rounded bg-[#0f1115]/90 px-1.5 py-0.5 font-mono text-xs font-medium text-[#f1f2f4]">
           {video.duration}
         </span>
       </Link>
@@ -45,7 +45,7 @@ export function VideoCard({ video, rank }: VideoCardProps) {
         {/* Creator avatar */}
         <div
           style={{ backgroundColor: video.creator.accentColor }}
-          className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-[#f1f3f5]"
+          className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-[#f1f2f4]"
           aria-hidden="true"
         >
           {video.creator.initials}
@@ -54,12 +54,12 @@ export function VideoCard({ video, rank }: VideoCardProps) {
         <div className="min-w-0 flex-1">
           <Link
             href={`/watch/${video.id}`}
-            className="line-clamp-2 text-sm font-semibold leading-snug text-[#f1f3f5] transition-colors hover:text-white"
+            className="line-clamp-2 text-sm font-semibold leading-snug text-[#f1f2f4] transition-colors hover:text-white"
           >
             {video.title}
           </Link>
 
-          <p className="mt-1 text-xs text-[#9ba1ae]">{video.creator.name}</p>
+          <p className="mt-1 text-xs text-[#9298a5]">{video.creator.name}</p>
 
           <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[#6e7582]">
             <span>{video.viewsLabel}</span>
@@ -75,8 +75,8 @@ export function VideoCard({ video, rank }: VideoCardProps) {
           title={saved ? "Saved in Watch Later" : "Save to Watch Later"}
           className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
             saved
-              ? "border-[#d94848]/40 bg-[#d94848]/15 text-[#f1f3f5]"
-              : "border-transparent text-[#6e7582] hover:border-[#262a34] hover:bg-[#161920] hover:text-[#f1f3f5]"
+              ? "border-[#d94848]/40 bg-[#d94848]/15 text-[#f1f2f4]"
+              : "border-transparent text-[#6e7582] hover:border-[#262a34] hover:bg-[#161920] hover:text-[#f1f2f4]"
           }`}
         >
           {saved ? (
