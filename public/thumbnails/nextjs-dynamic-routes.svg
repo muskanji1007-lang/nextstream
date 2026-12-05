@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#13151B"/>
+  <rect x="24" y="24" width="592" height="312" rx="12" fill="#191C24" stroke="#2A2E39"/>
+  <rect x="48" y="48" width="124" height="26" rx="6" fill="#262936"/>
+  <text x="110" y="65" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle">ROUTING DEEP DIVE</text>
+  <text x="48" y="132" fill="#F3F4F6" font-family="system-ui, sans-serif" font-size="30" font-weight="700">Dynamic Routes [id]</text>
+  <text x="48" y="168" fill="#9CA3AF" font-family="system-ui, sans-serif" font-size="17">Build /watch/[id] Pages in Next.js</text>
+  <rect x="48" y="212" width="522" height="76" rx="8" fill="#111319" stroke="#272C38"/>
+  <text x="72" y="246" fill="#9CA3AF" font-family="monospace" font-size="14">URL:  /watch/<tspan fill="#E15B5B">nextjs-app-router</tspan></text>
+  <text x="72" y="272" fill="#9CA3AF" font-family="monospace" font-size="14">File: src/app/watch/<tspan fill="#93C5FD">[id]</tspan>/page.tsx</text>
+</svg>
