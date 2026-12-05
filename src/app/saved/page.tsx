@@ -21,16 +21,16 @@ export default function SavedPage() {
             <Bookmark className="h-5 w-5 text-[#d94848]" />
           </span>
           <div>
-            <h1 className="text-xl font-semibold tracking-tight text-[#f1f3f5]">
+            <h1 className="text-xl font-semibold tracking-tight text-[#f1f2f4]">
               Watch Later
             </h1>
-            <p className="text-sm text-[#9ba1ae]">
+            <p className="text-sm text-[#9298a5]">
               Lessons saved in your browser so you can pick up anytime.
             </p>
           </div>
         </div>
 
-        <span className="rounded-md border border-[#262a34] bg-[#161920] px-2.5 py-1 font-mono text-xs text-[#9ba1ae]">
+        <span className="rounded-md border border-[#262a34] bg-[#161920] px-2.5 py-1 font-mono text-xs text-[#9298a5]">
           {savedVideos.length} saved
         </span>
       </div>
@@ -44,15 +44,15 @@ export default function SavedPage() {
       ) : (
         <div className="flex flex-col items-center justify-center rounded-xl border border-[#262a34] bg-[#161920] px-6 py-16 text-center">
           <Bookmark className="h-10 w-10 text-[#6e7582]" />
-          <h2 className="mt-4 text-base font-semibold text-[#f1f3f5]">
+          <h2 className="mt-4 text-base font-semibold text-[#f1f2f4]">
             Your Watch Later list is empty
           </h2>
-          <p className="mt-1 max-w-sm text-sm text-[#9ba1ae]">
+          <p className="mt-1 max-w-sm text-sm text-[#9298a5]">
             Click the bookmark icon on any lesson card to save it here for later.
           </p>
           <Link
             href="/"
-            className="mt-5 rounded-lg bg-[#f1f3f5] px-4 py-2 text-sm font-medium text-[#0f1115] transition-opacity hover:opacity-90"
+            className="mt-5 rounded-lg bg-[#d94848] px-4 py-2 text-sm font-medium text-[#f1f2f4] transition-colors hover:bg-[#c53b3b]"
           >
             Browse lessons
           </Link>
