@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  ListVideo,
   Maximize2,
   Minimize2,
   NotebookPen,
@@ -18,6 +17,10 @@ import {
   VolumeX,
 } from "lucide-react";
 import type { Video } from "@/types/video";
+import {
+  PlaylistDropdown,
+  type PlaylistEpisodeItem,
+} from "@/components/PlaylistDropdown";
 
 interface VideoPlayerProps {
   video: Video;
@@ -34,6 +37,7 @@ interface YTPlayerInstance {
   pauseVideo: () => void;
   previousVideo: () => void;
   nextVideo: () => void;
+  playVideoAt: (index: number) => void;
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
   setVolume: (volume: number) => void;
   mute: () => void;
@@ -172,10 +176,12 @@ export function VideoPlayer({
   const [isMuted, setIsMuted] = useState(false);
   const [playbackRate, setPlaybackRate] =
     useState<(typeof SPEED_OPTIONS)[number]>(1);
-  const [playlistInfo, setPlaylistInfo] = useState<{
-    index: number;
-    total: number;
-  } | null>(null);
+  const [playlistIds, setPlaylistIds] = useState<string[]>([]);
+  const [currentEpisodeIndex, setCurrentEpisodeIndex] = useState(0);
+  const [episodeTitles, setEpisodeTitles] = useState<Record<string, string>>(
+    {}
+  );
+  const fetchedPlaylistKeyRef = useRef<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(
     !hasYouTubeSource && !video.videoUrl
@@ -202,10 +208,36 @@ export function VideoPlayer({
         const list = target.getPlaylist();
         const index = target.getPlaylistIndex();
         if (Array.isArray(list) && list.length > 0) {
-          setPlaylistInfo({
-            index: Math.max(0, index) + 1,
-            total: list.length,
-          });
+          setPlaylistIds(list);
+          setCurrentEpisodeIndex(Math.max(0, index));
+
+          const fetchKey = `${video.playlistId}:${list.length}`;
+          if (fetchedPlaylistKeyRef.current !== fetchKey) {
+            fetchedPlaylistKeyRef.current = fetchKey;
+            const extraIds = list.slice(15, 40).join(",");
+            const query = new URLSearchParams({ list: video.playlistId });
+            if (extraIds) query.set("extraIds", extraIds);
+
+            fetch(`/api/youtube-playlist?${query.toString()}`)
+              .then((res) => (res.ok ? res.json() : null))
+              .then(
+                (
+                  data: {
+                    items?: Array<{ videoId: string; title: string }>;
+                  } | null
+                ) => {
+                  if (!data?.items) return;
+                  const nextMap: Record<string, string> = {};
+                  for (const item of data.items) {
+                    nextMap[item.videoId] = item.title;
+                  }
+                  setEpisodeTitles((prev) => ({ ...prev, ...nextMap }));
+                }
+              )
+              .catch(() => {
+                // Keep fallback Lecture N labels if title fetch fails
+              });
+          }
         }
       } catch {
         // Ignore playlist inspection errors
@@ -213,6 +245,14 @@ export function VideoPlayer({
     },
     [video.playlistId]
   );
+
+  const episodes: PlaylistEpisodeItem[] = useMemo(() => {
+    return playlistIds.map((id, idx) => ({
+      index: idx,
+      videoId: id,
+      title: episodeTitles[id] ?? `Lecture ${idx + 1}`,
+    }));
+  }, [playlistIds, episodeTitles]);
 
   // Initialize YouTube IFrame Player for single videos and playlists
   useEffect(() => {
@@ -409,6 +449,12 @@ export function VideoPlayer({
     }
   };
 
+  const handleSelectEpisode = (index: number) => {
+    if (!video.playlistId || !ytPlayerRef.current || !isReady) return;
+    setCurrentEpisodeIndex(index);
+    ytPlayerRef.current.playVideoAt(index);
+  };
+
   const handleVolumeChange = (nextVolume: number) => {
     const clamped = Math.max(0, Math.min(100, nextVolume));
     setVolume(clamped);
@@ -490,10 +536,10 @@ export function VideoPlayer({
   return (
     <div
       ref={containerRef}
-      className="flex flex-col overflow-hidden rounded-xl border border-[#262a34] bg-[#111318]"
+      className="flex flex-col rounded-xl border border-[#262a34] bg-[#111318]"
     >
       {/* Video viewport */}
-      <div className="relative aspect-video w-full overflow-hidden bg-[#0a0c10]">
+      <div className="relative aspect-video w-full overflow-hidden rounded-t-xl bg-[#0a0c10]">
         {errorMessage ? (
           <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[#d94848]/40 bg-[#d94848]/15 text-[#d94848]">
@@ -576,33 +622,30 @@ export function VideoPlayer({
       {/* Playlist Episode Bar */}
       {video.playlistId && !errorMessage && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#262a34] bg-[#12151b] px-4 py-2">
-          <div className="flex items-center gap-2 text-xs text-[#9298a5]">
-            <ListVideo className="h-4 w-4 text-[#d94848]" />
-            <span className="font-medium text-[#f1f2f4]">Playlist Mode</span>
-            {playlistInfo && (
-              <span className="rounded bg-[#1d212a] px-2 py-0.5 font-mono text-[11px] text-[#9298a5]">
-                Episode {playlistInfo.index} / {playlistInfo.total}
-              </span>
-            )}
-          </div>
+          <PlaylistDropdown
+            episodes={episodes}
+            currentIndex={currentEpisodeIndex}
+            disabled={!isReady}
+            onSelectEpisode={handleSelectEpisode}
+          />
 
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               disabled={!isReady}
               onClick={() => handleEpisodeStep("prev")}
-              className="inline-flex items-center gap-1 rounded-md border border-[#262a34] bg-[#161920] px-2.5 py-1 text-xs font-medium text-[#f1f2f4] transition-colors hover:border-[#3b4252] disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-md border border-[#262a34] bg-[#161920] px-2.5 py-1.5 text-xs font-medium text-[#f1f2f4] transition-colors hover:border-[#3b4252] disabled:opacity-50"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
-              Prev Episode
+              Prev
             </button>
             <button
               type="button"
               disabled={!isReady}
               onClick={() => handleEpisodeStep("next")}
-              className="inline-flex items-center gap-1 rounded-md border border-[#262a34] bg-[#161920] px-2.5 py-1 text-xs font-medium text-[#f1f2f4] transition-colors hover:border-[#3b4252] disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-md border border-[#262a34] bg-[#161920] px-2.5 py-1.5 text-xs font-medium text-[#f1f2f4] transition-colors hover:border-[#3b4252] disabled:opacity-50"
             >
-              Next Episode
+              Next
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -610,7 +653,7 @@ export function VideoPlayer({
       )}
 
       {/* Controls bar */}
-      <div className="border-t border-[#262a34] bg-[#161920] px-4 py-3">
+      <div className="rounded-b-xl border-t border-[#262a34] bg-[#161920] px-4 py-3">
         {/* Progress scrubber */}
         <div className="mb-2.5 flex items-center gap-3">
           <input
