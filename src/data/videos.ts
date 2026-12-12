@@ -13,6 +13,35 @@ export const CATEGORIES: VideoCategory[] = [
 
 export const VIDEOS: Video[] = [
   {
+    id: "piyush-garg-nextjs-playlist",
+    title: "NextJS Master Course (17 Lectures Playlist)",
+    description:
+      "Piyush Garg's complete Next.js playlist in Hindi covering SSR, CSR, Static Site Generation, Routing, API Routes, Authentication, and real-world deployment.",
+    thumbnail: "https://i.ytimg.com/vi/PiN5Op_Lnmw/hqdefault.jpg",
+    playlistId: "PLinedj3B30sDP2CHN5P0lDD64yYZ0Nn4J",
+    duration: "17 Lectures",
+    durationSeconds: 0,
+    views: 2400000,
+    viewsLabel: "2.4M views",
+    uploadedAt: "Piyush Garg",
+    category: "Next.js",
+    creator: {
+      name: "Piyush Garg",
+      role: "Full-Stack Educator · Hindi",
+      initials: "PG",
+      accentColor: "#353D54",
+    },
+    chapters: [
+      {
+        time: "00:00",
+        seconds: 0,
+        title: "Playlist Lecture 1",
+        summary: "Use Next / Prev Episode buttons in the player to switch between all 17 Next.js lectures.",
+      },
+    ],
+    tags: ["piyush-garg", "nextjs", "hindi", "playlist", "ssr"],
+  },
+  {
     id: "chai-aur-react-playlist",
     title: "Chai aur React (Full Playlist with Projects)",
     description:
